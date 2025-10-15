@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>GameScout</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-neutral-950 text-neutral-100">
+  <div class="max-w-6xl mx-auto p-6">
+    <h1 class="text-2xl font-bold mb-4">GameScout</h1>
+
+    <form class="flex gap-3 mb-6">
+      <input name="q" value="{{ q }}" placeholder="Search…" class="px-3 py-2 rounded bg-neutral-900 border border-neutral-800 w-full">
+      <select name="platform" class="px-3 py-2 rounded bg-neutral-900 border border-neutral-800">
+        <option value="">All platforms</option>
+        {% for p in platforms %}
+            <option value="{{p}}" {% if platform == p %}selected{% endif %}>{{p|upper}}</option>
+        {% endfor %}
+        </select>
+      <select name="sort" class="px-3 py-2 rounded bg-neutral-900 border border-neutral-800">
+        <option value="date_desc"  {% if sort == "date_desc" %}selected{% endif %}>Newest</option>
+        <option value="date_asc"   {% if sort == "date_asc" %}selected{% endif %}>Oldest</option>
+        <option value="price_asc"  {% if sort == "price_asc" %}selected{% endif %}>Price ↑</option>
+        <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price ↓</option>
+
+      </select>
+      <button class="px-4 py-2 rounded bg-indigo-600 hover:bg-indigo-500">Filter</button>
+    </form>
+
+    <div class="grid md:grid-cols-2 gap-4">
+      {% for g in page_obj.object_list %}
+        <a href="{{ g.link }}" target="_blank" class="block p-4 rounded bg-neutral-900 border border-neutral-800 hover:border-neutral-600">
+          <div class="flex justify-between">
+            <h2 class="font-semibold text-lg">{{ g.title }}</h2>
+            {% if g.discount_pct %}<span class="text-emerald-400">-{{ g.discount_pct|floatformat:0 }}%</span>{% endif %}
+          </div>
+          <div class="text-sm text-neutral-400">Vendor: {{ g.vendor }} · Platforms: {{ g.platforms|join:", " }}</div>
+          <div class="mt-2">
+            {% if g.selling_price %}
+              <span class="text-xl font-bold">C$ {{ g.selling_price }}</span>
+              {% if g.original_price and g.original_price > g.selling_price %}
+                <span class="line-through text-neutral-500 ml-2">C$ {{ g.original_price }}</span>
+              {% endif %}
+            {% else %}
+              <span class="text-xl font-bold">Free</span>
+            {% endif %}
+          </div>
+          <div class="text-sm text-neutral-400 mt-1">Reviews: {{ g.rating_label|default:"—" }}</div>
+          <div class="text-xs text-neutral-500 mt-1">Released: {{ g.release_raw|default:"—" }}</div>
+        </a>
+      {% empty %}
+        <div class="col-span-2 text-neutral-400">No games found.</div>
+      {% endfor %}
+    </div>
+
+    <div class="flex items-center gap-2 mt-6">
+      {% if page_obj.has_previous %}
+        <a class="px-3 py-1 rounded border border-neutral-700" href="?q={{q}}&platform={{platform}}&sort={{sort}}&page={{page_obj.previous_page_number}}">Prev</a>
+      {% endif %}
+      <div class="text-sm text-neutral-400">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>
+      {% if page_obj.has_next %}
+        <a class="px-3 py-1 rounded border border-neutral-700" href="?q={{q}}&platform={{platform}}&sort={{sort}}&page={{page_obj.next_page_number}}">Next</a>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
